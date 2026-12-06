@@ -27,6 +27,27 @@
     .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 860px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 20px 0; }
     .brand { font-size: .75rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--accent-deep); text-decoration: none; }
     .linkbtn { background: none; border: 0; padding: 8px 0; font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent-soft); }
+    .qrstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 6px; }
+    .qrstats .lbl { grid-column: 1 / -1; font-size: .8125rem; font-weight: 600; color: var(--ink-2); }
+    .qrstats .stat { display: grid; gap: 2px; padding: 10px 12px; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+    .qrstats b { font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .qrstats .stat span { font-size: .8125rem; color: var(--ink-2); }
+    /* QR charts: one series each, so no legend; bars in one hue, recessive axis, a tooltip on every bar. */
+    .chart { grid-column: 1 / -1; min-width: 0; padding: 14px 14px 8px; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+    .chart h2 { margin: 0 0 24px; font-size: .9375rem; font-weight: 600; }
+    .bars { direction: ltr; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 140px; align-items: end; border-bottom: 1px solid var(--line); position: relative; }
+    .bars .b { position: relative; height: 100%; display: flex; align-items: flex-end; cursor: default; }
+    .bars .b i { display: block; width: 100%; min-height: 0; background: var(--accent-deep); border-radius: 4px 4px 0 0; }
+    .bars .b.zero i { height: 2px !important; background: var(--line); border-radius: 1px; }
+    .bars .b:hover i, .bars .b:focus-visible i { background: var(--accent); }
+    .bars .b span { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: .6875rem; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bars { margin-bottom: 22px; }
+    .bars .peak { font-style: normal; position: absolute; bottom: calc(var(--h) + 3px); left: 50%; transform: translateX(-50%); font-size: .75rem; font-weight: 700; color: var(--ink); }
+    .chtable { grid-column: 1 / -1; font-size: .875rem; }
+    .chtable summary { cursor: pointer; color: var(--ink-2); padding: 4px 0; }
+    .chtable table { border-collapse: collapse; margin-top: 6px; }
+    .chtable td, .chtable th { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: start; font-variant-numeric: tabular-nums; }
+    .tip { position: fixed; z-index: 10; pointer-events: none; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: #fff; font-size: .8125rem; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
     .wrap { max-width: 860px; margin: 0 auto; padding: 16px 20px 64px; }
     h1 { font-size: 2rem; font-weight: 900; letter-spacing: -0.02em; }
 
@@ -108,6 +129,17 @@
 
     <section id="app" hidden>
       <h1>הזמנות</h1>
+      <div class="qrstats" id="qrstats" hidden>
+        <span class="lbl">סריקות הברקוד</span>
+        <div class="stat"><b id="qr-scans">0</b><span>סריקות</span></div>
+        <div class="stat"><b id="qr-people">0</b><span>אנשים</span></div>
+        <div class="stat"><b id="qr-today">0</b><span>היום</span></div>
+        <div class="stat"><b id="qr-week">0</b><span>7 ימים</span></div>
+        <section class="chart" aria-labelledby="ch-day-t"><h2 id="ch-day-t">סריקות לפי יום · 14 ימים אחרונים</h2><div class="bars" id="ch-day"></div></section>
+        <section class="chart" aria-labelledby="ch-hour-t"><h2 id="ch-hour-t">סריקות לפי שעה ביום · 14 ימים אחרונים</h2><div class="bars" id="ch-hour"></div></section>
+        <details class="chtable"><summary>הצגה כטבלה</summary><table id="ch-table"></table></details>
+      </div>
+      <div class="tip" id="tip" role="status" hidden></div>
       <div class="bar">
         <input type="search" id="q" placeholder="חיפוש לפי קוד או שם" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="חיפוש הזמנה">
         <div class="tabs">
@@ -170,7 +202,58 @@
       if (ph.error) console.error(ph.error);
       const phones = new Map((ph.data || []).map((r) => [r.id, r.phone]));
       for (const o of data) o.phone = phones.get(o.id) || null;
+      const qr = await sb.rpc('stone_qr_stats');
+      if (qr.error) console.error(qr.error);
+      else if (qr.data && qr.data[0]) {
+        const q = qr.data[0];
+        for (const k of ['scans', 'people', 'today', 'week']) $('qr-' + k).textContent = Number(q[k]).toLocaleString('he-IL');
+        $('qrstats').hidden = false;
+        loadQrCharts();
+      }
       say(''); orders = data; render();
+    }
+
+    // ── QR charts: buckets come by the store's local day and hour (US Eastern) ──
+    const TZ = 'America/New_York';
+    async function loadQrCharts() {
+      const { data, error } = await sb.rpc('stone_qr_hourly', { p_days: 14 });
+      if (error) { console.error(error); return; }
+      const today = new Date(new Date().toLocaleString('en-US', { timeZone: TZ }));
+      const days = [], byDay = new Map(), byHour = Array(24).fill(0);
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(today); d.setDate(d.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        days.push({ key, d }); byDay.set(key, 0);
+      }
+      for (const r of data || []) {
+        if (byDay.has(r.day)) byDay.set(r.day, byDay.get(r.day) + Number(r.scans));
+        byHour[r.hour] += Number(r.scans);
+      }
+      const wd = (d) => d.toLocaleDateString('he-IL', { weekday: 'short' });
+      bars($('ch-day'), days.map(({ key, d }) => ({
+        v: byDay.get(key), label: String(d.getDate()),
+        tip: `${wd(d)} ${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}`,
+      })));
+      bars($('ch-hour'), byHour.map((v, h) => ({ v, label: h % 3 ? '' : String(h).padStart(2, '0'), tip: `${String(h).padStart(2, '0')}:00–${String(h).padStart(2, '0')}:59` })));
+      const rows = days.map(({ key, d }) => [`${wd(d)} ${d.toLocaleDateString('he-IL')}`, byDay.get(key)]);
+      $('ch-table').replaceChildren(el('tr', '', null), ...rows.map(([a, b]) => { const tr = el('tr'); tr.append(el('td', '', a), el('td', '', String(b))); return tr; }),
+        ...byHour.map((v, h) => { const tr = el('tr'); tr.append(el('td', '', `שעה ${String(h).padStart(2, '0')}:00`), el('td', '', String(v))); return tr; }));
+      $('ch-table').firstChild.append(el('th', '', 'יום / שעה'), el('th', '', 'סריקות'));
+    }
+    // One bar per bucket; only the peak gets a number on the chart, every bar gets a tooltip.
+    function bars(box, items) {
+      const max = Math.max(1, ...items.map((x) => x.v)), peak = items.reduce((a, x, i) => (x.v > items[a].v ? i : a), 0);
+      box.replaceChildren(...items.map((x, i) => {
+        const b = el('div', 'b' + (x.v ? '' : ' zero')), bar = el('i'), h = `${(x.v / max) * 100}%`;
+        bar.style.height = h; b.append(bar);
+        if (x.label) b.append(el('span', '', x.label));
+        if (i === peak && x.v) { const p = el('em', 'peak', String(x.v)); p.style.setProperty('--h', h); b.append(p); }
+        b.tabIndex = 0; b.setAttribute('aria-label', `${x.tip}: ${x.v} סריקות`);
+        const show = () => { const r = bar.getBoundingClientRect(); const t = $('tip'); t.textContent = `${x.tip} · ${x.v} סריקות`; t.style.left = r.left + r.width / 2 + 'px'; t.style.top = (x.v ? r.top : r.bottom - 2) + 'px'; t.hidden = false; };
+        const hide = () => { $('tip').hidden = true; };
+        b.addEventListener('pointerenter', show); b.addEventListener('pointerleave', hide); b.addEventListener('focus', show); b.addEventListener('blur', hide);
+        return b;
+      }));
     }
 
     function render() {
