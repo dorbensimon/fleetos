@@ -1071,7 +1071,7 @@
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     async function loadWall() {
       try {
-        const r = await fetch(`${SB}/rest/v1/stone_orders?select=code,customer_name,style,stone,username,nfc,nfc_link,image_path,words,back_path,created_at&order=created_at.desc&limit=100`, { headers: H });
+        const r = await fetch(`${SB}/rest/v1/stone_orders?select=code,customer_name,style,stone,username,nfc,nfc_link,image_path,words,created_at&order=created_at.desc&limit=100`, { headers: H });
         if (!r.ok) throw new Error(r.status);
         const rows = await r.json(), grid = $('grid');
         grid.replaceChildren(...rows.map((o) => {
@@ -1082,8 +1082,6 @@
           card.append(st, el('div', 'c', o.code), el('div', 'm', `${o.customer_name} · ${when}`),
             el('div', 'm', `${o.style === 'post' ? 'Insta post' : o.style === 'word' ? `Word on back: “${o.words}”` : o.style === 'text' ? `Words only: “${o.words}”` : 'Full photo'} · ${o.stone === 'cream' ? 'Cream' : 'White'}${o.nfc ? ' · NFC tag' : ''}`));
           if (o.nfc && /^https:\/\//.test(o.nfc_link || '')) { const a = el('a', '', 'NFC link'); a.href = o.nfc_link; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; card.append(a); }
-          const dl = el('a', 'dl', o.back_path ? 'Download front print file' : 'Download print file'); dl.href = `${url}?download=${encodeURIComponent(o.code + '-' + o.customer_name + '.png')}`; card.append(dl);
-          if (o.back_path) { const b = el('a', 'dl', 'Download back print file'); b.href = `${SB}/storage/v1/object/public/${BUCKET}/${encodeURIComponent(o.back_path)}?download=${encodeURIComponent(o.code + '-' + o.customer_name + '-back.png')}`; card.append(b); }
           return card;
         }));
         $('wallstate').hidden = rows.length > 0;
