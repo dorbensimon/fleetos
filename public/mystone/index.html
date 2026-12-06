@@ -199,6 +199,47 @@
     /* Done */
     .done { text-align: center; padding: 40px 0; display: grid; gap: 14px; justify-items: center; }
     .done .code { font-size: clamp(4rem, 24vw, 7rem); font-weight: 900; letter-spacing: .04em; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; border: 3px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 5px; padding: .12em .22em .1em .26em; margin: 10px 0; }
+    /* Order confirmed, built like the product: a marble stone lands, small green stones set into a check on it,
+       then each word of the promise drops in as its own marble stone and settles into rows. Rare screen, one authored moment. */
+    .done { --land: cubic-bezier(0.16, 1, 0.3, 1); }
+    .okmark {
+      position: relative; width: 96px; height: 96px; border-radius: 22px;
+      background: radial-gradient(120% 90% at 28% 18%, #fff 0, #f2f0ec 55%, #e3dfd8 100%);
+      box-shadow: 0 12px 26px rgba(47,33,26,.16), 0 2px 4px rgba(47,33,26,.08), inset 0 1px 0 #fff, inset 0 -3px 6px rgba(72,48,30,.08);
+    }
+    .okmark .cs {
+      position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 2.5px;
+      background: linear-gradient(150deg, #3d9a66, #22603b); box-shadow: 0 1.5px 2px rgba(20,60,35,.35), inset 0 1px 0 rgba(255,255,255,.25);
+      transform: rotate(var(--a));
+    }
+    .done .paylater { display: grid; justify-items: center; gap: 6px; margin: 6px 0 4px; }
+    .done .paylater .row { display: flex; gap: 6px; }
+    .done .paylater .sw {
+      display: inline-block; padding: .2em .42em .12em; border-radius: .24em;
+      font-family: Georgia, "Times New Roman", serif; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+      font-size: clamp(1.35rem, 6.4vw, 2.1rem); line-height: 1; color: #141210;
+      background: linear-gradient(160deg, #fdfcfa 0%, #eeebe6 70%, #e4e0d9 100%);
+      box-shadow: 0 .14em .34em rgba(47,33,26,.15), 0 .03em .06em rgba(47,33,26,.12), inset 0 1px 0 #fff;
+    }
+    .done:not([hidden]) .okmark { animation: stoneland .55s var(--land) both; }
+    .done:not([hidden]) .okmark .cs { animation: stoneland .42s var(--land) both; animation-delay: calc(.32s + var(--i) * 55ms); }
+    .done:not([hidden]) .paylater .sw { animation: stoneland .5s var(--land) both; animation-delay: calc(1s + var(--i) * 85ms); }
+    .done:not([hidden]) > :not(.okmark):not(.paylater) { animation: okrise .4s var(--land) both; animation-delay: 1.55s; }
+    .done:not([hidden]) > h2 { animation-delay: .8s; }
+    /* A stone is dropped, not floated: it falls a short way, touches down a hair past its seat, and rests. */
+    @keyframes stoneland {
+      0% { opacity: 0; transform: translateY(-30px) rotate(calc(var(--a, 0deg) + var(--tilt, -7deg))); }
+      62% { opacity: 1; transform: translateY(1.5px) rotate(var(--a, 0deg)); }
+      100% { opacity: 1; transform: translateY(0) rotate(var(--a, 0deg)); }
+    }
+    @keyframes okrise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .done:not([hidden]) .okmark, .done:not([hidden]) .okmark .cs, .done:not([hidden]) .paylater .sw,
+      .done:not([hidden]) > :not(.okmark):not(.paylater) { animation-name: okfade; }
+    }
+    @keyframes okfade { from { opacity: 0; } to { opacity: 1; } }
+    .done .explain { display: grid; gap: 8px; max-width: 34ch; color: var(--ink-2); line-height: 1.5; }
+    .done .explain b { color: var(--ink); }
     .done h2 { font-family: var(--display); font-size: 2rem; font-weight: 700; letter-spacing: 0; line-height: 1.1; text-wrap: balance; }
     .done p { color: var(--ink-2); max-width: 30ch; }
     .done .row { justify-content: center; }
@@ -407,13 +448,19 @@
       </section>
 
       <section class="step">
-        <h2><span class="n" data-n="name">5</span> Your first name</h2>
+        <h2><span class="n" data-n="name">5</span> Your details</h2>
         <div class="body">
           <div class="field" id="f-name">
             <label for="cname">So we know whose stone it is</label>
             <input type="text" id="cname" maxlength="30" placeholder="Emma" autocomplete="given-name">
             <span class="hint">Shown next to your design on the public wall.</span>
             <p class="msg" id="e-name" role="alert"></p>
+          </div>
+          <div class="field" id="f-phone">
+            <label for="phone">Mobile number</label>
+            <input type="tel" id="phone" maxlength="20" placeholder="(555) 123-4567" autocomplete="tel" inputmode="tel">
+            <span class="hint">We text you here when your stone is ready. Never shown on the wall.</span>
+            <p class="msg" id="e-phone" role="alert"></p>
           </div>
         </div>
       </section>
@@ -427,6 +474,7 @@
           <span class="hint" id="agreehint">Open the Terms and scroll to the end to check this box.</span>
           <p class="msg" id="e-agree" role="alert"></p>
         </div>
+        <p class="hint">No payment now. You pay at the counter when you pick up your stone.</p>
         <button type="submit" class="btn big" id="send">Confirm my stone</button>
         <p class="msg" id="e-send" role="alert"></p>
       </div>
@@ -435,13 +483,20 @@
 
   <!-- ───────── Done ───────── -->
   <main class="wrap done" id="done" hidden>
+    <div class="okmark" id="okmark" aria-hidden="true"></div>
     <h2 id="donetitle" tabindex="-1">You're all set</h2>
+    <p class="paylater" id="paylater">You pay when you pick it up</p>
     <div class="stone" id="donestone"><img id="doneimg" alt="Your stone design"></div>
-    <p>Show this code at the counter</p>
+    <p>Your order number</p>
     <div class="code" id="donecode"></div>
-    <p class="read">Your design is saved. We'll approve it shortly. Follow it under My stones.</p>
+    <div class="explain">
+      <p>Keep this number. Tap <b>Track my order</b> any time to see if your stone is ready.</p>
+      <p>We'll also text you at <b id="donephone"></b> as soon as it's ready to pick up.</p>
+      <p>At the counter: show this number, take your stone, and pay.</p>
+    </div>
     <div class="row">
-      <a class="btn" href="#mine">My stones</a>
+      <a class="btn" id="donetrack" href="#track">Track my order</a>
+      <a class="btn ghost" href="#mine">My stones</a>
       <button type="button" class="btn ghost" id="again">Make another</button>
       <button type="button" class="btn ghost" data-share>Save my link</button>
       <a class="btn ghost" href="#wall">See the wall</a>
@@ -914,6 +969,15 @@
     for (const id of ['username', 'location', 'likes', 'comments', 'shares', 'saves']) $(id).addEventListener('input', draw);
     $('username').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/[\s@]/g, ''); setErr('username', ''); });
     $('cname').addEventListener('input', () => setErr('name', ''));
+    $('phone').addEventListener('input', () => setErr('phone', ''));
+    try { $('phone').value = localStorage.getItem('stone-phone') || ''; } catch {}
+    // US numbers: 10 digits, or 11 starting with 1. Other countries: type it with + and the country code.
+    const phoneOf = (v) => {
+      const d = v.replace(/\D/g, '');
+      if (!v.trim().startsWith('+') && d.length === 10) return '+1' + d;
+      if (!v.trim().startsWith('+') && d.length === 11 && d[0] === '1') return '+' + d;
+      return v.trim().startsWith('+') && d.length >= 10 && d.length <= 15 ? '+' + d : '';
+    };
     $('nfc').onchange = (e) => { $('f-nfc').hidden = !e.target.checked; setErr('nfc', ''); };
     $('nfclink').addEventListener('input', () => setErr('nfc', ''));
 
@@ -945,6 +1009,7 @@
         word: (state.style === 'word' || state.style === 'text') && !$('word').value.trim() ? 'Type your words.' : '',
         nfc: post && $('nfc').checked && !/^https:\/\/\S+\.\S+/.test(link) ? 'Paste the full link to your post, starting with https://' : '',
         name: $('cname').value.trim() ? '' : 'Add your first name.',
+        phone: phoneOf($('phone').value) ? '' : 'Type your mobile number so we can text you when it\'s ready.',
         agree: $('agree').checked ? '' : (state.read ? 'Check the box to agree to the Terms.' : 'Open the Terms and read to the end first.'),
       };
       let first = null;
@@ -981,13 +1046,15 @@
               code, customer_name: $('cname').value.trim(), style: state.style, stone: state.stone,
               username: post ? $('username').value.trim() : null, location: post ? ($('location').value.trim() || null) : null,
               nfc, nfc_link: nfc ? $('nfclink').value.trim() : null, image_path: path, customer_key: myKey,
-              words: word, back_path: backPath,
+              words: word, back_path: backPath, phone: phoneOf($('phone').value),
             }),
           });
           if (ins.status !== 409) break;
         }
         if (!ins.ok) throw new Error('save ' + ins.status);
         $('donecode').textContent = code;
+        $('donephone').textContent = $('phone').value.trim(); $('donetrack').href = '#track=' + code;
+        try { localStorage.setItem('stone-phone', $('phone').value.trim()); } catch {}
         try { localStorage.setItem('stone-code', code); } catch {}
         $('donetitle').textContent = `You're all set, ${$('cname').value.trim()}`;
         $('doneimg').src = URL.createObjectURL(blob); $('donestone').dataset.stone = state.stone;
@@ -1030,7 +1097,7 @@
     const STATUS = {
       new: ['Waiting', 'Waiting for approval', "We got your design and will approve it shortly. This page updates by itself."],
       approved: ['Approved', "We're making it", 'Your design is approved and your stone is being made.'],
-      ready: ['Ready', 'Your stone is ready!', 'Come pick it up at the counter and show us this code.'],
+      ready: ['Ready', 'Your stone is ready!', 'Come pick it up at the counter, show us this code and pay there.'],
       done: ['Picked up', 'Already picked up', 'This stone was collected. Enjoy it!'],
     };
     let tracked = null; // the order on screen, re-checked until it is picked up
@@ -1157,6 +1224,33 @@
       if (view === 'mine') loadMine().then((n) => { if (n === 0 && home && !$('mine').hidden) show('maker'); });
     };
     addEventListener('hashchange', route);
+    // The confirmation is laid in stones: small stones along the check, one marble stone per word.
+    (function buildStones() {
+      const pts = [[24, 47], [40, 63], [72, 31]], mark = $('okmark');
+      let i = 0;
+      for (let k = 0; k < 2; k++) {
+        const [x1, y1] = pts[k], [x2, y2] = pts[k + 1], len = Math.hypot(x2 - x1, y2 - y1);
+        const n = Math.round(len / 11.5), a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+        for (let j = k ? 1 : 0; j <= n; j++) {
+          const st = document.createElement('span'); st.className = 'cs';
+          st.style.cssText = `left:${x1 + (x2 - x1) * j / n}px;top:${y1 + (y2 - y1) * j / n}px;--a:${a}deg;--i:${i++}`;
+          mark.append(st);
+        }
+      }
+      // Rows widen toward the bottom like a stacked cairn, and the bottom row is laid first, the top row last.
+      const p = $('paylater'), rows = [['You', 'pay'], ['when', 'you'], ['pick', 'it', 'up']];
+      p.setAttribute('aria-label', p.textContent.trim());
+      let n = 0; const order = [];
+      for (let r = rows.length - 1; r >= 0; r--) for (const w of rows[r]) order.push(w + r);
+      p.replaceChildren(...rows.map((row, r) => {
+        const line = document.createElement('span'); line.className = 'row';
+        line.append(...row.map((w) => {
+          const sw = document.createElement('span'); sw.className = 'sw'; sw.textContent = w; sw.setAttribute('aria-hidden', 'true');
+          sw.style.cssText = `--i:${order.indexOf(w + r)};--tilt:${n++ % 2 ? 6 : -6}deg`; return sw;
+        }));
+        return line;
+      }));
+    })();
     applyStyle(); route();
   })();
   </script>
