@@ -165,6 +165,11 @@
         .select('id,code,customer_name,style,stone,nfc,nfc_link,image_path,words,back_path,status,created_at,customer_ref,closed_at')
         .order('created_at', { ascending: false }).limit(500);
       if (error) { console.error(error); say('לא הצלחנו לטעון את ההזמנות. בדוק את החיבור ורענן.'); return; }
+      // Phone numbers are private: they come only through the owner-only function (migration 144).
+      const ph = await sb.rpc('stone_order_phones');
+      if (ph.error) console.error(ph.error);
+      const phones = new Map((ph.data || []).map((r) => [r.id, r.phone]));
+      for (const o of data) o.phone = phones.get(o.id) || null;
       say(''); orders = data; render();
     }
 
@@ -235,6 +240,9 @@
       dl.href = `${url}?download=${encodeURIComponent(o.code + '-' + o.customer_name + '.png')}`; links.append(dl);
       if (o.back_path) { const b = el('a', '', 'הורדת קובץ גב'); b.href = `${SB}/storage/v1/object/public/${BUCKET}/${encodeURIComponent(o.back_path)}?download=${encodeURIComponent(o.code + '-' + o.customer_name + '-back.png')}`; links.append(b); }
       if (o.nfc && /^https:\/\//.test(o.nfc_link || '')) { const a = el('a', '', 'קישור NFC'); a.href = o.nfc_link; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; links.append(a); }
+      if (o.phone && (o.status === 'ready' || o.status === 'approved')) {
+        const t = el('a', '', o.status === 'ready' ? 'שליחת הודעה שוב' : 'הודעה ללקוח'); t.href = smsLink(o); links.append(t);
+      }
       const del = el('button', 'del', 'מחיקה'); del.type = 'button'; del.onclick = () => remove(o, del); links.append(del);
       info.append(head, name, el('div', 'm', `${when} · ${o.style === 'post' ? 'פוסט אינסטה' : o.style === 'word' ? `מילה בגב: ${o.words}` : o.style === 'text' ? `מילים בלבד: ${o.words}` : 'תמונה מלאה'} · ${o.stone === 'cream' ? 'שיש קרם' : 'שיש לבן'}${o.nfc ? ' · תג NFC' : ''}`), links);
 
@@ -257,6 +265,12 @@
         return;
       }
       say(''); o.status = to; render();
+      // Ready: open the owner's messages app with the text to the customer, one tap to send.
+      if (to === 'ready' && o.phone) location.href = smsLink(o);
+    }
+    function smsLink(o) {
+      const text = `Hi ${o.customer_name}, your Stone of Words stone (order ${o.code}) is ready! Come pick it up at the counter and pay there.`;
+      return `sms:${o.phone}?&body=${encodeURIComponent(text)}`;
     }
 
     // Gone for good: the print file first, then the order, so a failure never leaves a public file with no order.
