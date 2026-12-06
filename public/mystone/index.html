@@ -1222,6 +1222,13 @@
       if (view === 'mine') loadMine().then((n) => { if (n === 0 && home && !$('mine').hidden) show('maker'); });
     };
     addEventListener('hashchange', route);
+    // Opened from the store's QR code (/mystone/?src=qr): count it once, then clean the address.
+    if (new URLSearchParams(location.search).get('src') === 'qr') {
+      let v = ''; try { v = localStorage.getItem('stone-visitor') || ''; } catch {}
+      if (!UUID.test(v)) { v = crypto.randomUUID(); try { localStorage.setItem('stone-visitor', v); } catch {} }
+      rpc('stone_qr_scan', { p_visitor: v }).catch(() => {});
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
     // The confirmation is laid in stones: small stones along the check, one marble stone per word.
     (function buildStones() {
       const pts = [[24, 47], [40, 63], [72, 31]], mark = $('okmark');
