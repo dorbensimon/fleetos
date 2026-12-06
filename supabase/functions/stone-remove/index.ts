@@ -25,11 +25,13 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   // One statement decides it: the key must match and the stone must not be approved yet.
   const { data, error } = await admin.from('stone_orders').delete()
-    .eq('customer_key', key).eq('code', code).eq('status', 'new').select('image_path');
+    .eq('customer_key', key).eq('code', code).eq('status', 'new').select('image_path, back_path');
   if (error) { console.error('stone-remove:', error.message); return json({ error: 'failed' }, 500); }
   if (!data.length) return json({ removed: false });
 
-  const file = await admin.storage.from('stone-orders').remove([data[0].image_path]);
+  // A word stone (migration 143) also has a back print file.
+  const paths = [data[0].image_path, data[0].back_path].filter(Boolean);
+  const file = await admin.storage.from('stone-orders').remove(paths);
   if (file.error) console.error('stone-remove: order removed, file left behind:', file.error.message);
   return json({ removed: true });
 });
