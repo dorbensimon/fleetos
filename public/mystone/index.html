@@ -104,6 +104,8 @@
     .step > .body { margin-top: 14px; display: grid; gap: 14px; }
 
     .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .opts.three { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .opts.three .opt { padding: 12px 10px; }
     .opt {
       position: relative; display: grid; gap: 2px; justify-items: start; padding: 14px;
       background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--line);
@@ -300,11 +302,23 @@
               <b>Full photo</b>
               <span>Edge to edge</span>
             </label>
+            <label class="opt">
+              <input type="radio" name="style" value="word">
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="1" y="9" width="40" height="40" rx="7" fill="#FFFFFF" stroke="#111111" stroke-width="2"/><rect x="5" y="40" width="9" height="2.4" rx="1.2" fill="#111111"/><rect x="15" y="1" width="40" height="40" rx="7" fill="#D8D4CD" stroke="#111111" stroke-width="2"/><circle cx="43" cy="12" r="3.5" fill="#FFFFFF"/><path d="M16 32l10-10 8 8 5-5 15 15v-1a6 6 0 0 1-6 2H22a6 6 0 0 1-6-6z" fill="#111111"/></svg>
+              <b>Word on back</b>
+              <span>Photo front, word back</span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="style" value="text">
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="9" fill="#FFFFFF" stroke="#111111" stroke-width="2"/><text x="28" y="26" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#111111">GOD’S</text><text x="28" y="39" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#111111">WAY</text></svg>
+              <b>Words only</b>
+              <span>Your words, no photo</span>
+            </label>
           </div>
         </div>
       </section>
 
-      <section class="step">
+      <section class="step" id="photostep">
         <h2><span class="n">2</span> Add your photo</h2>
         <div class="body">
           <div class="field" id="f-photo">
@@ -366,6 +380,18 @@
             <input type="url" id="nfclink" maxlength="300" placeholder="https://www.instagram.com/p/..." autocapitalize="none" autocorrect="off" spellcheck="false">
             <span class="hint">In Instagram: open the post, tap Share, then Copy link.</span>
             <p class="msg" id="e-nfc" role="alert"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" id="wordstep" hidden>
+        <h2><span class="n">3</span> Your words</h2>
+        <div class="body">
+          <div class="field" id="f-word">
+            <label for="word" id="wordlabel">The words on the back</label>
+            <input type="text" id="word" maxlength="24" placeholder="God's way" autocomplete="off" enterkeyhint="done">
+            <span class="hint" id="wordhint">Up to 24 characters. Printed in capital letters.</span>
+            <p class="msg" id="e-word" role="alert"></p>
           </div>
         </div>
       </section>
@@ -566,7 +592,7 @@
     // ── Drawing: the preview and the print file are the same canvas. ──
     // Post layout is the same as the /stone frame page: everything is in units of 1% of the width.
     const U = S / 100, HEAD = 15 * U, FOOT = 14 * U, PAD = 4 * U;
-    const area = () => state.style === 'full' ? { x: 0, y: 0, w: S, h: S } : { x: 0, y: HEAD, w: S, h: S - HEAD - FOOT };
+    const area = () => state.style !== 'post' ? { x: 0, y: 0, w: S, h: S } : { x: 0, y: HEAD, w: S, h: S - HEAD - FOOT };
     const coverSize = (img, r, zoom) => {
       const sc = Math.max(r.w / img.width, r.h / img.height) * zoom;
       return { dw: img.width * sc, dh: img.height * sc };
@@ -595,7 +621,8 @@
     function draw() {
       ctx.clearRect(0, 0, S, S);
       const r = area();
-      if (state.photo) cover(state.photo, r, state.zoom, state.px, state.py);
+      if (state.style === 'text') words(ctx);
+      else if (state.photo) cover(state.photo, r, state.zoom, state.px, state.py);
       else {
         ctx.fillStyle = '#eef0f3'; ctx.fillRect(r.x, r.y, r.w, r.h);
         icon('image', r.x + r.w / 2 - 50, r.y + r.h / 2 - 90, 100, '#a3a8b4');
@@ -603,8 +630,38 @@
         ctx.fillText('Tap to add your photo', r.x + r.w / 2, r.y + r.h / 2 + 60);
       }
       if (state.style === 'post') chrome();
+      drawBack();
       $('posx').value = 1 - state.px; $('posy').value = 1 - state.py;
       if (state.view === 'stone') (stone3d ? stone3d.paint() : drawMock());
+    }
+    // The back of a word stone has its own print file.
+    const cvb = document.createElement('canvas'); cvb.width = cvb.height = S;
+    const SERIF = 'Georgia, "Times New Roman", serif';
+    function drawBack() {
+      const b = cvb.getContext('2d');
+      b.clearRect(0, 0, S, S);
+      if (state.style === 'word') words(b);
+    }
+    // Words on a stone face (the back of a word stone, or the front of a words-only stone).
+    function words(b) {
+      const word = $('word').value.trim();
+      b.textAlign = 'center'; b.textBaseline = 'middle';
+      if (!word) { b.fillStyle = '#b5b0a8'; b.font = `italic ${7 * U}px ${SERIF}`; b.fillText('Your words', S / 2, S / 2); return; }
+      // Like the real stones: bold serif capitals, small in the middle, a line or two.
+      const text = word.toUpperCase().replace(/'/g, '’'), max = S * .62;
+      let size = 16 * U, lines;
+      const fit = () => {
+        b.font = `bold ${size}px ${SERIF}`; lines = [];
+        for (const w of text.split(/\s+/)) {
+          const line = lines.length ? lines[lines.length - 1] + ' ' + w : null;
+          if (line && b.measureText(line).width <= max) lines[lines.length - 1] = line; else lines.push(w);
+        }
+        return lines.length <= 3 && lines.every((l) => b.measureText(l).width <= max);
+      };
+      while (!fit() && size > 5 * U) size *= .92;
+      const lh = size * 1.18, top = S / 2 - (lines.length - 1) * lh / 2;
+      b.fillStyle = '#111';
+      lines.forEach((l, i) => b.fillText(l, S / 2, top + i * lh));
     }
     function chrome() {
       // Header: story ring + profile picture + name on the left, dots on the right.
@@ -679,6 +736,8 @@
     }
     function hint() {
       const spin = stone3d && state.view === 'stone', big = stage.classList.contains('big');
+      if (spin && state.style === 'word' && state.photo) { $('stagehint').textContent = 'Drag to spin it and see the words on the back.'; return; }
+      if (state.style === 'text') { $('stagehint').textContent = spin ? 'This is your stone. Drag to spin it.' : 'This is your stone. It updates as you go.'; return; }
       $('stagehint').textContent = !state.photo ? (spin ? 'This is your stone. Drag to spin it.' : 'This is your stone. It updates as you go.')
         : spin ? (phone.matches && !big ? 'Drag to spin it. Tap to see it bigger.' : 'Drag to spin your stone.')
         : !phone.matches ? 'Drag the photo to move it.'
@@ -700,7 +759,7 @@
         const c = document.createElement('canvas'); c.width = c.height = T;
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
       };
-      const marble = tex(), print = tex();
+      const marble = tex(), print = tex(), printBack = tex();
       const rounded = (h, r) => {
         const s = new THREE.Shape(), q = Math.PI / 2;
         s.absarc(h - r, h - r, r, 0, q); s.absarc(r - h, h - r, r, q, 2 * q);
@@ -721,17 +780,21 @@
         flatUV(new THREE.ShapeGeometry(rounded(FACE.w / TOP.w, 2 * FACE.r / TOP.w), 16)),
         new THREE.MeshStandardMaterial({ map: print, roughness: .8 }));
       face.position.z = DEPTH / 2 + BEVEL + .002;
-      const stone = new THREE.Group(); stone.add(body, face); stone.rotation.set(-.2, .4, 0); scene.add(stone);
+      // The word stone's back: same face shape, turned to look out of the bottom.
+      const back = new THREE.Mesh(face.geometry, new THREE.MeshStandardMaterial({ map: printBack, roughness: .8 }));
+      back.position.z = -face.position.z; back.rotation.y = Math.PI;
+      const stone = new THREE.Group(); stone.add(body, face, back); stone.rotation.set(-.2, .4, 0); scene.add(stone);
 
       const render = () => renderer.render(scene, camera);
       const paint = () => {
-        for (const t of [marble, print]) {
+        back.visible = state.style === 'word';
+        for (const t of back.visible ? [marble, print, printBack] : [marble, print]) {
           const c = t.image.getContext('2d');
           c.globalCompositeOperation = 'source-over'; c.fillStyle = '#fff'; c.fillRect(0, 0, T, T);
           if (stoneImg.complete && stoneImg.naturalWidth) c.drawImage(stoneImg, TOP.x, TOP.y, TOP.w, TOP.w, 0, 0, T, T);
           c.globalCompositeOperation = 'multiply';   // the marble grain shows through the ink, like a real print
           if (state.stone === 'cream') { c.fillStyle = '#EFE3CA'; c.fillRect(0, 0, T, T); }
-          if (t === print) c.drawImage(cv, (FACE.x - TOP.x) * k, (FACE.y - TOP.y) * k, FACE.w * k, FACE.h * k);
+          if (t !== marble) c.drawImage(t === print ? cv : cvb, (FACE.x - TOP.x) * k, (FACE.y - TOP.y) * k, FACE.w * k, FACE.h * k);
           t.needsUpdate = true;
         }
         edge.color.set(state.stone === 'cream' ? '#DDD0B5' : '#ECE9E4');
@@ -755,7 +818,7 @@
       for (const ev of ['pointerup', 'pointercancel']) cv3.addEventListener(ev, () => { at = null; });
       cv3.addEventListener('click', () => {
         if (moved > 8) return;
-        if (!state.photo) $('photo').click(); else if (phone.matches) setBig(!stage.classList.contains('big'));
+        if (!state.photo && state.style !== 'text') $('photo').click(); else if (phone.matches) setBig(!stage.classList.contains('big'));
       });
 
       stone3d = { paint }; setView(state.view);
@@ -813,7 +876,7 @@
     const scaleOf = (c) => c === cv ? S / c.clientWidth : S / (c.clientWidth * FACE.w / CROP.w);
     for (const c of [cv, mock]) {
       c.addEventListener('pointerdown', (e) => {
-        if (!state.photo) { $('photo').click(); return; }
+        if (!state.photo || state.style === 'text') { if (state.style !== 'text') $('photo').click(); return; }
         c.setPointerCapture(e.pointerId); last = start = { x: e.clientX, y: e.clientY };
       });
       c.addEventListener('pointerup', (e) => {
@@ -836,14 +899,18 @@
       state.style = document.querySelector('input[name=style]:checked').value;
       const post = state.style === 'post';
       $('poststep').hidden = !post;
-      document.querySelector('[data-n=stone]').textContent = post ? 4 : 3;
-      document.querySelector('[data-n=name]').textContent = post ? 5 : 4;
-      draw();
+      const text = state.style === 'text';
+      $('wordstep').hidden = state.style !== 'word' && !text;
+      $('photostep').hidden = text;
+      $('wordlabel').textContent = text ? 'Your words' : 'The words on the back';
+      let n = 0; for (const s of document.querySelectorAll('#form .step')) if (!s.hidden) s.querySelector('.n').textContent = ++n;
+      hint(); draw();
     }
     document.querySelectorAll('input[name=style]').forEach((i) => i.onchange = applyStyle);
     document.querySelectorAll('input[name=stone]').forEach((i) => i.onchange = () => {
       state.stone = i.value; $('stone').dataset.stone = i.value; draw();
     });
+    $('word').addEventListener('input', () => { setErr('word', ''); draw(); });
     for (const id of ['username', 'location', 'likes', 'comments', 'shares', 'saves']) $(id).addEventListener('input', draw);
     $('username').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/[\s@]/g, ''); setErr('username', ''); });
     $('cname').addEventListener('input', () => setErr('name', ''));
@@ -873,8 +940,9 @@
     function validate() {
       const post = state.style === 'post', link = $('nfclink').value.trim();
       const errs = {
-        photo: state.photo ? '' : 'Add a photo first.',
+        photo: state.photo || state.style === 'text' ? '' : 'Add a photo first.',
         username: post && !$('username').value.trim() ? 'Type the username to print.' : '',
+        word: (state.style === 'word' || state.style === 'text') && !$('word').value.trim() ? 'Type your words.' : '',
         nfc: post && $('nfc').checked && !/^https:\/\/\S+\.\S+/.test(link) ? 'Paste the full link to your post, starting with https://' : '',
         name: $('cname').value.trim() ? '' : 'Add your first name.',
         agree: $('agree').checked ? '' : (state.read ? 'Check the box to agree to the Terms.' : 'Open the Terms and read to the end first.'),
@@ -895,8 +963,14 @@
         const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
         const post = state.style === 'post', nfc = post && $('nfc').checked;
         if (!myKey) { myKey = crypto.randomUUID(); try { localStorage.setItem('stone-key', myKey); } catch {} }
-        const up = await fetch(`${SB}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { ...H, 'Content-Type': 'image/png' }, body: blob });
-        if (!up.ok) throw new Error('upload ' + up.status);
+        const upload = async (file, body) => {
+          const up = await fetch(`${SB}/storage/v1/object/${BUCKET}/${file}`, { method: 'POST', headers: { ...H, 'Content-Type': 'image/png' }, body });
+          if (!up.ok) throw new Error('upload ' + up.status);
+        };
+        await upload(path, blob);
+        const word = state.style === 'word' || state.style === 'text' ? $('word').value.trim() : null;
+        const backPath = state.style === 'word' ? crypto.randomUUID() + '.png' : null;
+        if (backPath) await upload(backPath, await new Promise((res) => cvb.toBlob(res, 'image/png')));
         // The code is the tracking number, so it must be unique: 409 means it's taken, draw another.
         let code, ins;
         for (let i = 0; i < 5; i++) {
@@ -907,6 +981,7 @@
               code, customer_name: $('cname').value.trim(), style: state.style, stone: state.stone,
               username: post ? $('username').value.trim() : null, location: post ? ($('location').value.trim() || null) : null,
               nfc, nfc_link: nfc ? $('nfclink').value.trim() : null, image_path: path, customer_key: myKey,
+              words: word, back_path: backPath,
             }),
           });
           if (ins.status !== 409) break;
@@ -929,7 +1004,7 @@
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     async function loadWall() {
       try {
-        const r = await fetch(`${SB}/rest/v1/stone_orders?select=code,customer_name,style,stone,username,nfc,nfc_link,image_path,created_at&order=created_at.desc&limit=100`, { headers: H });
+        const r = await fetch(`${SB}/rest/v1/stone_orders?select=code,customer_name,style,stone,username,nfc,nfc_link,image_path,words,back_path,created_at&order=created_at.desc&limit=100`, { headers: H });
         if (!r.ok) throw new Error(r.status);
         const rows = await r.json(), grid = $('grid');
         grid.replaceChildren(...rows.map((o) => {
@@ -938,9 +1013,10 @@
           st.dataset.stone = o.stone; img.src = url; img.loading = 'lazy'; img.alt = `Stone design by ${o.customer_name}`; st.append(img);
           const when = new Date(o.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
           card.append(st, el('div', 'c', o.code), el('div', 'm', `${o.customer_name} · ${when}`),
-            el('div', 'm', `${o.style === 'post' ? 'Insta post' : 'Full photo'} · ${o.stone === 'cream' ? 'Cream' : 'White'}${o.nfc ? ' · NFC tag' : ''}`));
+            el('div', 'm', `${o.style === 'post' ? 'Insta post' : o.style === 'word' ? `Word on back: “${o.words}”` : o.style === 'text' ? `Words only: “${o.words}”` : 'Full photo'} · ${o.stone === 'cream' ? 'Cream' : 'White'}${o.nfc ? ' · NFC tag' : ''}`));
           if (o.nfc && /^https:\/\//.test(o.nfc_link || '')) { const a = el('a', '', 'NFC link'); a.href = o.nfc_link; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; card.append(a); }
-          const dl = el('a', 'dl', 'Download print file'); dl.href = `${url}?download=${encodeURIComponent(o.code + '-' + o.customer_name + '.png')}`; card.append(dl);
+          const dl = el('a', 'dl', o.back_path ? 'Download front print file' : 'Download print file'); dl.href = `${url}?download=${encodeURIComponent(o.code + '-' + o.customer_name + '.png')}`; card.append(dl);
+          if (o.back_path) { const b = el('a', 'dl', 'Download back print file'); b.href = `${SB}/storage/v1/object/public/${BUCKET}/${encodeURIComponent(o.back_path)}?download=${encodeURIComponent(o.code + '-' + o.customer_name + '-back.png')}`; card.append(b); }
           return card;
         }));
         $('wallstate').hidden = rows.length > 0;
