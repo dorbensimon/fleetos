@@ -4,91 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#FEFDFB">
+  <meta name="theme-color" content="#ffffff">
   <title>אמזון · Stone of Words</title>
-  <style>
-    :root {
-      --bg: #FEFDFB; --surface: #FFFFFF; --ink: #1E1B18; --ink-2: #6A625C;
-      --accent: #CF3A17; --accent-deep: #B8330F; --accent-soft: #F7B9A6; --sun: #FFC83D;
-      --line: #ECE7E1; --err: #A3123A; --ok: #1F7A4D;
-      --stone-white: #F4F2ED; --stone-cream: #E9DFC9;
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-      color-scheme: light;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 3px; border-radius: 6px; }
-    [hidden] { display: none !important; }
-    button, input { font: inherit; color: inherit; }
-    button { cursor: pointer; }
-    h1, p { margin: 0; }
-
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 860px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 20px 0; }
-    .brand { font-size: .75rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--accent-deep); text-decoration: none; }
-    .nav { display: flex; gap: 18px; }
-    .linkbtn { background: none; border: 0; padding: 8px 0; font-size: .875rem; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent-soft); }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 16px 20px 64px; }
-    h1 { font-size: 2rem; font-weight: 900; letter-spacing: -0.02em; }
-    .sub { color: var(--ink-2); margin-top: 4px; }
-
-    .field { display: grid; gap: 6px; }
-    .field label { font-size: .9375rem; font-weight: 600; }
-    input[type=email], input[type=password], input[type=search] {
-      width: 100%; height: 50px; padding: 0 14px; font-size: 1rem; background: var(--surface);
-      border: 1px solid var(--line); border-radius: 12px; caret-color: var(--accent-deep);
-    }
-    input:focus { outline: 2px solid var(--accent-deep); outline-offset: 1px; border-color: transparent; }
-    .msg { font-size: .875rem; color: var(--err); font-weight: 600; }
-    .msg:empty { display: none; }
-    #login { display: grid; gap: 14px; max-width: 380px; padding-top: 12px; }
-    #login p.hint { color: var(--ink-2); }
-
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; white-space: nowrap; transition: transform .12s var(--ease-out), background-color .15s; }
-    .btn:active { transform: scale(.97); }
-    .btn:hover { background: var(--accent-deep); }
-    .btn[disabled] { opacity: .5; cursor: not-allowed; }
-
-    .drop { display: grid; justify-items: center; gap: 10px; margin: 18px 0 8px; padding: 28px 16px; text-align: center; background: var(--surface); border: 2px dashed var(--accent-soft); border-radius: 18px; transition: background-color .15s, border-color .15s; }
-    .drop.over { background: rgba(217,65,30,.06); border-color: var(--accent); }
-    .drop b { font-size: 1.125rem; }
-    .drop span { color: var(--ink-2); font-size: .875rem; }
-    .log { display: grid; gap: 4px; margin: 0 0 8px; padding: 0; list-style: none; font-size: .875rem; }
-    .log li { padding: 8px 12px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
-    .log li.ok { color: var(--ok); font-weight: 600; }
-    .log li.bad { color: var(--err); font-weight: 600; }
-
-    .bar { position: sticky; top: 0; z-index: 2; display: grid; gap: 10px; padding: 12px 0; background: var(--bg); }
-    .list { display: grid; gap: 12px; }
-    .card { display: grid; grid-template-columns: 96px 1fr; gap: 6px 14px; align-items: center; padding: 12px; background: var(--surface); border-radius: 16px; box-shadow: 0 0 0 1px var(--line); }
-    .stone { width: 96px; aspect-ratio: 1; border-radius: 13%; background: var(--stone-white); overflow: hidden; box-shadow: 0 4px 10px -4px rgba(72,48,30,.35); border: 0; padding: 0; }
-    .stone[data-stone=cream] { background: var(--stone-cream); }
-    .stone img { width: 100%; height: 100%; display: block; }
-    .code { font-size: 1.0625rem; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
-    .name { font-weight: 700; overflow-wrap: anywhere; }
-    .m { font-size: .8125rem; color: var(--ink-2); }
-    .links { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
-    .links button { background: none; border: 0; padding: 4px 0; font-size: .875rem; font-weight: 700; color: var(--accent-deep); text-decoration: underline; text-underline-offset: 4px; }
-    .links .del { color: var(--err); }
-    .links button[disabled] { opacity: .5; }
-    .state { padding: 40px 0; color: var(--ink-2); }
-
-    dialog { border: 0; border-radius: 18px; padding: 12px; max-width: min(92vw, 560px); }
-    dialog::backdrop { background: rgba(30,27,24,.55); }
-    dialog img { display: block; width: 100%; border-radius: 12%; background: var(--stone-white); }
-    dialog form { display: flex; justify-content: center; margin-top: 10px; }
-  </style>
+  <link rel="stylesheet" href="../owner.css">
 </head>
 <body>
-  <div class="top">
+  <header class="top"><div class="in">
     <a class="brand" href="../">Stone of Words</a>
-    <div class="nav">
-      <a class="linkbtn" href="../orders/">הזמנות בדוכן</a>
-      <button type="button" class="linkbtn" id="out" hidden>יציאה</button>
-    </div>
-  </div>
+    <nav class="nav" aria-label="עמודי בעלים">
+      <a href="../orders/">הזמנות בדוכן</a>
+      <a href="./" aria-current="page">הזמנות אמזון</a>
+      <button type="button" id="out" hidden>יציאה</button>
+    </nav>
+  </div></header>
 
-  <main class="wrap">
+  <main>
     <form id="login" hidden>
       <h1>כניסת בעלים</h1>
       <p class="hint">העמוד פתוח רק לך. נכנסים עם אותם פרטים של iCar.</p>
@@ -99,11 +29,16 @@
     </form>
 
     <section id="app" hidden>
-      <h1>הזמנות אמזון</h1>
-      <p class="sub">מכניסים את קובץ הזיפ של ההזמנה, והאבן מוכנה להדפסה.</p>
+      <div class="hero"><div class="in">
+        <p class="kicker">אמזון</p>
+        <h1>הזמנות אמזון</h1>
+        <p class="sub">מכניסים את קובץ הזיפ של ההזמנה, והאבן מוכנה להדפסה.</p>
+      </div></div>
+      <div class="band"><div class="in">
       <label class="drop" id="drop">
-        <b>בחירת קובץ זיפ מאמזון</b>
+        <b>קליטת הזמנה מאמזון</b>
         <span>אפשר כמה קבצים ביחד. במחשב אפשר גם לגרור לכאן.</span>
+        <span class="btn" aria-hidden="true">בחירת קובץ זיפ</span>
         <input type="file" id="zip" accept=".zip,application/zip" multiple hidden>
       </label>
       <ul class="log" id="log" aria-live="polite"></ul>
@@ -113,6 +48,7 @@
       </div>
       <div class="list" id="list"></div>
       <p class="state" id="empty">טוען…</p>
+      </div></div>
     </section>
   </main>
 
@@ -364,7 +300,8 @@
         } catch (err) { if (err.name !== 'AbortError') { console.error(err); say('השיתוף לא עבד. נסה "הורדה".'); } }
       });
       btn('מחיקה', (b) => remove(r, b), 'del');
-      info.append(el('div', 'code', r.order_id), name, el('div', 'm', meta), links);
+      const code = el('div', 'code', r.order_id); code.dir = 'ltr'; code.style.textAlign = 'right';
+      info.append(code, name, el('div', 'm', meta), links);
       c.append(st, info);
       return c;
     }
