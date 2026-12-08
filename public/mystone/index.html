@@ -4,208 +4,307 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#111111">
+  <meta name="theme-color" content="#ececec">
   <title>Make your stone · Stone of Words</title>
   <style>
+    /* Gray marble look: neutral gray canvas, near-black type, flat cards, one dark pill for the main action. No purple. */
     :root {
-      --bg: #FEFDFB;
-      --surface: #FFFFFF;
-      --ink: #111111;
-      --ink-2: #6A625C;
-      --accent: #111111;
-      --accent-deep: #000000;
-      --accent-soft: #D8D4CD;
+      --bg: #ececec;
+      --surface: #f7f7f7;
+      --raise: #e3e3e3;
+      --ink: #1d1d1f;
+      --ink-2: #5f5f63;
+      --mute: #9a9a9e;
+      --line: rgba(0, 0, 0, .1);
+      --line-2: rgba(0, 0, 0, .24);
+      --accent: #1d1d1f;
+      --accent-hover: #3a3a3c;
       --display: "Bodoni 72", Didot, "Bodoni MT", Georgia, "Noto Serif", serif;
-      --line: #E4E0DA;
-      --err: #A3123A;
+      --sans: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      --err: #a3123a;
       --stone-white: #F4F2ED;
-      --stone-cream: #E9DFC9;
+      --stone-cream: #E4D7C5;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --gutter: 20px;
       color-scheme: light;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 290px; }
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 290px; background: var(--bg); }
     body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 400 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0; overflow-x: clip;
+      background: var(--bg); color: var(--ink);
+      font: 400 1rem/1.5 var(--sans);
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
     }
-    ::selection { background: var(--accent); color: #fff; }
-    :focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 3px; border-radius: 6px; }
+    ::selection { background: var(--ink); color: var(--bg); }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
     [hidden] { display: none !important; }
     button, input { font: inherit; color: inherit; }
     button { cursor: pointer; }
     h1, h2, h3, p { margin: 0; }
 
+    /* The kiosk's sign, kept as a quiet line above everything. */
+    .strip {
+      background: #1d1d1f; color: #e3e3e3; text-align: center; white-space: nowrap; overflow: hidden;
+      padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+      font: 400 clamp(.5625rem, 2.4vw, .6875rem)/1.2 var(--display); letter-spacing: .28em; text-transform: uppercase;
+    }
     .top {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 14px var(--gutter) 0;
-      max-width: 1040px; margin: 0 auto;
-    }
-    /* The kiosk's sign: one black band, white serif caps. */
-    .strip {
-      background: var(--ink); color: #fff; text-align: center; white-space: nowrap; overflow: hidden;
-      padding: max(7px, env(safe-area-inset-top)) 12px 7px;
-      font: 700 clamp(.5625rem, 2.5vw, .75rem)/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase;
+      padding: 14px var(--gutter) 0; max-width: 1200px; margin: 0 auto; position: relative; z-index: 6;
     }
     /* Circled like a word found in a word search. The same ring marks the key word of every headline. */
-    .brand { font: 700 .6875rem/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); text-decoration: none; border: 1.5px solid var(--ink); border-radius: 999px; padding: 6px 10px 5px; white-space: nowrap; }
-    .top a.nav { font-size: .8125rem; font-weight: 600; color: var(--ink); text-underline-offset: 4px; text-decoration-color: var(--accent-soft); padding: 8px 0; white-space: nowrap; }
-    .top nav { display: flex; gap: 14px; }
-
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 var(--gutter) 64px; }
-    .hero { padding: 20px 0 8px; }
-    h1 {
-      font-family: var(--display); font-size: clamp(2.5rem, 12vw, 5rem); font-weight: 900; line-height: 1.08;
-      letter-spacing: -0.015em; text-transform: uppercase; text-wrap: balance;
+    .brand {
+      font: 400 .75rem/1 var(--display); letter-spacing: .24em; text-transform: uppercase; color: var(--ink);
+      text-decoration: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 12px 14px 11px; white-space: nowrap;
     }
-    h1 em { font-style: normal; display: inline-block; line-height: 1; border: .055em solid var(--ink); border-radius: .26em; padding: .06em .16em 0; margin-left: -.04em; }
-    .hero p { margin-top: 12px; color: var(--ink-2); font-size: 1.0625rem; max-width: 34ch; }
+    .top nav {
+      display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+      background: rgba(247, 247, 247, .72); border: 1px solid var(--line);
+      -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    }
+    .top a.nav {
+      font-size: .8125rem; font-weight: 500; color: var(--ink-2); text-decoration: none;
+      padding: 10px 14px; border-radius: 999px; white-space: nowrap; transition: color .2s, background-color .2s;
+    }
+    @media (hover: hover) { .top a.nav:hover { color: var(--ink); background: var(--raise); } }
+    @media (max-width: 480px) {
+      .top { gap: 8px; }
+      .brand { font-size: .625rem; letter-spacing: .16em; padding: 12px 10px 11px; }
+      .top a.nav { font-size: .75rem; padding: 10px 9px; }
+      .kicker { font-size: .6875rem; letter-spacing: .16em; }
+    }
+
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter) 72px; }
+
+    /* ── Brand hero: full-bleed, the name first. Swap .hero-media's background for a real photo later. ── */
+    .hero {
+      position: relative; isolation: isolate; overflow: clip;
+      width: 100vw; margin: -64px 0 0 calc(50% - 50vw);
+      min-height: min(86svh, 760px); padding: 108px var(--gutter) 40px;
+      display: grid; align-content: end;
+    }
+    /* Phones: the photo fills the top of the hero and melts into the page under the text (a mask, so only the photo turns gray). */
+    .hero-media {
+      position: absolute; inset: 0; z-index: -1;
+      background: url(/mystone/hero.webp) 88% 0 / 165% auto no-repeat;
+      -webkit-mask-image: linear-gradient(#000 170px, transparent 330px); mask-image: linear-gradient(#000 170px, transparent 330px);
+    }
+    @media (max-width: 899px) { .hero { min-height: 0; padding-top: 332px; } }
+    @media (min-width: 900px) {
+      /* Wide screens: the stones sit on the right, the name on the plain marble to the left. */
+      .hero-media {
+        background: url(/mystone/hero.webp) right center / cover no-repeat;
+        -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent);
+      }
+    }
+    .hero-in { max-width: 1200px; width: 100%; margin: 0 auto; display: grid; gap: 18px; justify-items: start; }
+    .kicker { font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-2); }
+    .wordmark {
+      font: 400 clamp(3.1rem, 18vw, 8.5rem)/.9 var(--display); letter-spacing: .02em; text-transform: uppercase;
+      color: var(--ink); margin: 0 0 .1em -.04em;
+    }
+    .wordmark span { display: block; }
+    .wordmark i { font-style: italic; text-transform: lowercase; letter-spacing: 0; color: var(--ink-2); }
+    h1 {
+      font-family: var(--sans); font-size: clamp(1.75rem, 7vw, 3.25rem); font-weight: 480; line-height: 1.1;
+      letter-spacing: .005em; text-wrap: balance;
+    }
+    h1 em {
+      font: italic 400 1.08em/1 var(--display); display: inline-block; border: 1px solid var(--line-2);
+      border-radius: 999px; padding: .02em .38em .08em; margin-left: -.02em;
+    }
+    .hero p.read { color: var(--ink-2); font-size: 1.0625rem; max-width: 36ch; }
+    .hero .btn { margin-top: 6px; }
+    .scrollcue { display: inline-block; margin-left: 8px; transition: transform .3s var(--ease-out); }
+    .hero .btn:hover .scrollcue { transform: translateY(3px); }
+
+    /* Hero comes in once. On scroll the photo slowly turns gray, and each title line
+       fades only as it reaches the top of the screen, not before. */
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-in > * { animation: herorise 1s var(--ease-out) both; animation-delay: var(--in, 0s); }
+      .hero-in > :nth-child(2) { --in: .08s; }
+      .hero-in > :nth-child(3) { --in: .2s; }
+      .hero-in > :nth-child(4) { --in: .3s; }
+      .hero-in > :nth-child(5) { --in: .4s; }
+      @supports (animation-timeline: view()) {
+        .hero-media { animation: herogray linear both; animation-timeline: scroll(root); animation-range: 0 90svh; }
+        .hero-in > * {
+          animation: herorise 1s var(--ease-out) both, herofade linear forwards;
+          animation-delay: var(--in, 0s), 0s;
+          animation-timeline: auto, view(block 0px);
+          animation-range: normal, exit 0% exit 100%;
+        }
+      }
+    }
+    @keyframes herorise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+    @keyframes herogray { to { transform: scale(1.08); filter: grayscale(1); } }
+    @keyframes herofade { to { opacity: 0; transform: translateY(-16px); } }
+
+    /* Scroll reveal: added by the script only when it can watch, so nothing stays hidden without it. */
+    .rv { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); transition-delay: var(--d, 0ms); }
+    .rv.in { opacity: 1; transform: none; }
 
     /* Live stone: stays in view while the form scrolls under it. */
     .stage {
       position: sticky; top: 0; z-index: 5;
       margin: 0 calc(var(--gutter) * -1); padding: 14px var(--gutter) 12px;
-      background: color-mix(in srgb, var(--bg) 80%, transparent);
-      -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
       display: grid; justify-items: center; gap: 8px;
     }
     .stone {
       width: min(60vw, 264px); aspect-ratio: 1; border-radius: 13%;
       background: var(--stone-white);
-      box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 -10px 18px rgba(72,48,30,.07) inset, 0 16px 28px -10px rgba(72,48,30,.38), 0 3px 6px rgba(72,48,30,.14);
+      box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 -10px 18px rgba(72,48,30,.07) inset, 0 20px 40px -14px rgba(0,0,0,.28);
       overflow: hidden; transition: background-color .35s var(--ease-out);
     }
     .stone[data-stone="cream"] { background: var(--stone-cream); }
     .stone canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
     .stone canvas:active { cursor: grabbing; }
-    .stage small { font-size: .8125rem; color: var(--ink-2); min-height: 1.2em; }
-    .mock { display: block; width: min(60vw, 264px); aspect-ratio: 1; border-radius: 14px; touch-action: none; cursor: grab; }
+    .stage small { font-size: .8125rem; color: var(--ink-2); min-height: 1.2em; text-align: center; }
+    .mock { display: block; width: min(60vw, 264px); aspect-ratio: 1; border-radius: 20px; touch-action: none; cursor: grab; }
     .mock:active { cursor: grabbing; }
-    #mock3d { border-radius: 0; filter: drop-shadow(0 12px 14px rgba(72,48,30,.26)); }
+    #mock3d { border-radius: 0; filter: drop-shadow(0 18px 22px rgba(0,0,0,.25)); }
     /* Phones: the pinned stone is small; a tap grows it, scrolling shrinks it back. */
     @media (max-width: 899px) {
       .stage { overflow-anchor: none; padding-top: 10px; padding-bottom: 8px; gap: 6px; }
       .stage .stone, .stage .mock { width: min(42vw, 176px); transition: width .32s var(--ease-out), background-color .35s var(--ease-out); }
       .stage.big .stone, .stage.big .mock { width: min(92vw, 62dvh, 420px); }
+      .stage.mini { padding-top: 6px; padding-bottom: 6px; gap: 0; }
+      .stage.mini .stone, .stage.mini .mock { width: 76px; }
+      .stage.mini small { display: none; }
     }
 
-    .step { padding: 26px 0 0; margin-top: 26px; border-top: 1px solid var(--line); }
-    .step h2 { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-size: 1.3125rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.1; }
+    /* Each step is its own flat card. */
+    .step { margin-top: 16px; padding: 24px 20px; background: var(--surface); border-radius: 16px; }
+    .form .step:first-child { margin-top: 24px; }
+    .step h2 {
+      display: flex; align-items: center; gap: 14px;
+      font: 480 1.25rem/1.2 var(--sans); letter-spacing: .01em;
+    }
     .step h2 .n {
       flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-      border: 1.5px solid var(--ink); font-size: 1.0625rem; font-weight: 700; letter-spacing: 0; padding-top: 2px;
-      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--line-2); font: 400 1rem/1 var(--display); letter-spacing: 0; padding-top: 1px;
+      font-variant-numeric: tabular-nums; color: var(--ink-2);
     }
-    .step > .body { margin-top: 14px; display: grid; gap: 14px; }
+    .step > .body { margin-top: 18px; display: grid; gap: 16px; }
 
-    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .opts.three { grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .opts.three .opt { padding: 12px 10px; }
     .opt {
-      position: relative; display: grid; gap: 2px; justify-items: start; padding: 14px;
-      background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--line);
-      cursor: pointer; transition: transform .12s var(--ease-out), box-shadow .2s var(--ease-out);
+      position: relative; display: grid; gap: 2px; justify-items: start; padding: 16px 14px;
+      background: var(--raise); border-radius: 12px; box-shadow: 0 0 0 1px transparent; color: var(--ink);
+      cursor: pointer; transition: transform .12s var(--ease-out), box-shadow .2s var(--ease-out), background-color .2s;
     }
     .opt:active { transform: scale(.97); }
     .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-    .opt:has(input:checked) { box-shadow: 0 0 0 2px var(--accent-deep); }
-    .opt:has(input:focus-visible) { outline: 2px solid var(--accent-deep); outline-offset: 3px; }
-    .opt svg { width: 56px; height: 56px; margin-bottom: 8px; }
-    .opt b { font-weight: 700; }
-    .opt span { font-size: .875rem; color: var(--ink-2); }
+    .opt:has(input:checked) { box-shadow: 0 0 0 1.5px var(--ink); background: #d9d9d9; }
+    .opt:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .opt svg { width: 52px; height: 52px; margin-bottom: 10px; color: var(--ink); }
+    .opt b { font-weight: 500; }
+    .opt span { font-size: .8125rem; color: var(--ink-2); }
     .opt.swatch { grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; }
-    .opt.swatch i { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(72,48,30,.18) inset; }
+    .opt.swatch i { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(0,0,0,.14) inset; }
 
-    .field { display: grid; gap: 6px; }
-    .field label, .lbl { font-size: .9375rem; font-weight: 600; }
-    .field .hint { font-size: .8125rem; color: var(--ink-2); }
-    .field input[type=text], .field input[type=url] {
-      width: 100%; height: 50px; padding: 0 14px; font-size: 1rem;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-      caret-color: var(--accent-deep); transition: border-color .15s;
+    .field { display: grid; gap: 8px; }
+    .field label, .lbl { font-size: .9375rem; font-weight: 500; }
+    .hint, .field .hint { font-size: .8125rem; color: var(--ink-2); font-weight: 400; }
+    .field input[type=text], .field input[type=url], .field input[type=tel] {
+      width: 100%; height: 52px; padding: 0 16px; font-size: 1rem;
+      background: var(--raise); border: 1px solid transparent; border-radius: 12px; color: var(--ink);
+      caret-color: var(--ink); transition: border-color .15s, background-color .15s;
     }
-    .field input::placeholder { color: #7A7069; }
-    .field input:focus { outline: 2px solid var(--accent-deep); outline-offset: 1px; border-color: transparent; }
+    .field input::placeholder { color: var(--mute); }
+    .field input:focus { outline: none; border-color: var(--line-2); background: #d9d9d9; }
     .field.bad input { border-color: var(--err); }
-    .msg { font-size: .875rem; color: var(--err); font-weight: 600; }
+    .msg { font-size: .875rem; color: var(--err); font-weight: 500; }
     .msg:empty { display: none; }
     .at { position: relative; }
-    .at::before { content: "@"; position: absolute; left: 14px; top: 0; line-height: 50px; color: var(--ink-2); }
-    .at input { padding-left: 32px !important; }
+    .at::before { content: "@"; position: absolute; left: 16px; top: 0; line-height: 52px; color: var(--mute); }
+    .at input { padding-left: 34px !important; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      min-height: 50px; padding: 0 22px; border: 0; border-radius: 999px;
-      background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem; text-decoration: none;
-      transition: transform .12s var(--ease-out), background-color .15s;
+      min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px;
+      background: var(--raise); color: var(--ink); font-weight: 500; font-size: 1rem; text-decoration: none;
+      transition: transform .12s var(--ease-out), background-color .15s, box-shadow .15s;
     }
     .btn:active { transform: scale(.97); }
-    .btn:hover { background: var(--accent-deep); }
-    .btn.ghost { background: transparent; color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink) inset; }
-    .btn.ghost:hover { background: rgba(0,0,0,.06); }
-    .btn.big { width: 100%; min-height: 58px; font: 700 1.125rem/1 var(--display); text-transform: uppercase; letter-spacing: .1em; padding-top: 3px; }
-    .btn[disabled] { opacity: .5; cursor: not-allowed; }
+    @media (hover: hover) { .btn:hover { background: #d9d9d9; } }
+    .btn.light { background: var(--ink); color: var(--bg); }
+    @media (hover: hover) { .btn.light:hover { background: #3a3a3c; } }
+    .btn.ghost { background: transparent; color: var(--ink); box-shadow: 0 0 0 1px var(--line-2) inset; }
+    @media (hover: hover) { .btn.ghost:hover { background: rgba(0,0,0,.05); } }
+    /* The one dark pill on any screen. */
+    .btn.big {
+      width: 100%; min-height: 56px; background: var(--accent); color: #fff;
+      font: 500 1.0625rem/1 var(--sans); letter-spacing: .01em;
+    }
+    @media (hover: hover) { .btn.big:hover { background: var(--accent-hover); } }
+    .btn[disabled] { opacity: .45; cursor: not-allowed; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
-    input[type=range] { width: 100%; accent-color: var(--accent); height: 32px; }
+    input[type=range] { width: 100%; accent-color: var(--ink); height: 32px; }
 
-    .switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px; background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
-    .switch b { display: block; }
-    .switch span { font-size: .875rem; color: var(--ink-2); }
-    .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 999px; background: #D9D3CC; position: relative; margin: 0; cursor: pointer; transition: background-color .2s; }
-    .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(47,33,26,.3); transition: transform .25s var(--ease-out); }
-    .switch input:checked { background: var(--accent); }
+    .switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; background: var(--raise); border-radius: 12px; cursor: pointer; }
+    .switch b { display: block; font-weight: 500; }
+    .switch span { font-size: .8125rem; color: var(--ink-2); }
+    .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 999px; background: #cfcfcf; position: relative; margin: 0; cursor: pointer; transition: background-color .2s; }
+    .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .25s var(--ease-out), background-color .2s; }
+    .switch input:checked { background: var(--ink); }
     .switch input:checked::after { transform: translateX(20px); }
 
     .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-    .agree { display: flex; align-items: center; gap: 12px; }
-    .agree input { width: 24px; height: 24px; accent-color: var(--accent); flex: none; margin: 0; }
+    .agree { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+    .agree input { width: 24px; height: 24px; accent-color: var(--ink); flex: none; margin: 0; }
     .agree input:disabled + label { color: var(--ink-2); }
-    .linkbtn { background: none; border: 0; padding: 0; font-weight: 700; color: var(--accent-deep); text-decoration: underline; text-underline-offset: 4px; }
+    .linkbtn { background: none; border: 0; padding: 6px 0; font-weight: 500; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 5px; }
 
-    .finish { padding-top: 26px; margin-top: 26px; border-top: 1px solid var(--line); display: grid; gap: 16px; }
+    .finish { margin-top: 16px; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); background: var(--surface); border-radius: 16px; display: grid; gap: 16px; }
 
     /* Dialogs: a sheet from the bottom on phones, centered on wide screens. */
     dialog {
       border: 0; padding: 0; color: var(--ink); background: var(--surface);
       width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0;
-      border-radius: 22px 22px 0 0; box-shadow: 0 -18px 50px -12px rgba(47,33,26,.4);
+      border-radius: 20px 20px 0 0; box-shadow: 0 0 0 1px var(--line);
       opacity: 0; transform: translateY(28px);
       transition: opacity .28s var(--ease-out), transform .38s var(--ease-out), overlay .38s allow-discrete, display .38s allow-discrete;
     }
     dialog[open] { opacity: 1; transform: none; display: flex; flex-direction: column; }
     @starting-style { dialog[open] { opacity: 0; transform: translateY(28px); } }
-    dialog::backdrop { background: rgba(47,33,26,0); transition: background-color .3s, overlay .3s allow-discrete, display .3s allow-discrete; }
-    dialog[open]::backdrop { background: rgba(47,33,26,.5); }
-    @starting-style { dialog[open]::backdrop { background: rgba(47,33,26,0); } }
-    dialog header { padding: 22px 22px 12px; }
-    dialog h3 { font-family: var(--display); font-size: 1.5rem; font-weight: 700; letter-spacing: 0; line-height: 1.15; text-wrap: balance; }
-    dialog .scroll { overflow-y: auto; padding: 0 22px 8px; overscroll-behavior: contain; scrollbar-color: var(--accent-soft) transparent; scrollbar-width: thin; }
+    dialog::backdrop { background: rgba(20,20,22,0); transition: background-color .3s, overlay .3s allow-discrete, display .3s allow-discrete; }
+    dialog[open]::backdrop { background: rgba(20,20,22,.4); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    @starting-style { dialog[open]::backdrop { background: rgba(20,20,22,0); } }
+    dialog header { padding: 24px 24px 12px; }
+    dialog h3 { font: 480 1.5rem/1.2 var(--sans); letter-spacing: .005em; text-wrap: balance; }
+    dialog .scroll { overflow-y: auto; padding: 0 24px 8px; overscroll-behavior: contain; scrollbar-color: var(--line-2) transparent; scrollbar-width: thin; }
     dialog .scroll:focus-visible { outline-offset: -2px; }
-    dialog .scroll h4 { margin: 20px 0 4px; font-size: 1rem; font-weight: 700; }
-    dialog .scroll p, dialog .scroll li { font-size: .9375rem; color: #3A332E; }
+    dialog .scroll h4 { margin: 22px 0 4px; font-size: 1rem; font-weight: 500; color: var(--ink); }
+    dialog .scroll p, dialog .scroll li { font-size: .9375rem; color: var(--ink-2); }
     dialog .scroll ul { margin: 6px 0 0; padding-left: 20px; }
     dialog .plain p { font-size: 1rem; margin-top: 10px; }
-    dialog footer { padding: 14px 22px max(18px, env(safe-area-inset-bottom)); display: grid; gap: 10px; border-top: 1px solid var(--line); }
+    dialog .plain b { color: var(--ink); font-weight: 500; }
+    dialog footer { padding: 14px 24px max(18px, env(safe-area-inset-bottom)); display: grid; gap: 10px; border-top: 1px solid var(--line); }
     dialog footer .note { font-size: .8125rem; color: var(--ink-2); text-align: center; }
-    @media (min-width: 640px) { dialog { margin: auto; border-radius: 22px; } }
+    @media (min-width: 640px) { dialog { margin: auto; border-radius: 20px; } }
 
     /* Done */
-    .done { text-align: center; padding: 40px 0; display: grid; gap: 14px; justify-items: center; }
-    .done .code { font-size: clamp(4rem, 24vw, 7rem); font-weight: 900; letter-spacing: .04em; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; border: 3px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 5px; padding: .12em .22em .1em .26em; margin: 10px 0; }
+    .done { text-align: center; padding: 48px 0 72px; display: grid; gap: 14px; justify-items: center; }
+    .done .code {
+      font: 400 clamp(4rem, 24vw, 7rem)/1 var(--display); letter-spacing: .08em; color: var(--ink); font-variant-numeric: tabular-nums;
+      border: 1px solid var(--line-2); border-radius: 24px; padding: .14em .3em .1em .38em; margin: 8px 0;
+    }
     /* Order confirmed, built like the product: a marble stone lands, small green stones set into a check on it,
        then each word of the promise drops in as its own marble stone and settles into rows. Rare screen, one authored moment. */
     .done { --land: cubic-bezier(0.16, 1, 0.3, 1); }
     .okmark {
       position: relative; width: 96px; height: 96px; border-radius: 22px;
       background: radial-gradient(120% 90% at 28% 18%, #fff 0, #f2f0ec 55%, #e3dfd8 100%);
-      box-shadow: 0 12px 26px rgba(47,33,26,.16), 0 2px 4px rgba(47,33,26,.08), inset 0 1px 0 #fff, inset 0 -3px 6px rgba(72,48,30,.08);
+      box-shadow: 0 16px 34px rgba(0,0,0,.16), inset 0 1px 0 #fff, inset 0 -3px 6px rgba(72,48,30,.08);
     }
     .okmark .cs {
       position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 2.5px;
@@ -216,10 +315,10 @@
     .done .paylater .row { display: flex; gap: 6px; }
     .done .paylater .sw {
       display: inline-block; padding: .2em .42em .12em; border-radius: .24em;
-      font-family: Georgia, "Times New Roman", serif; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+      font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
       font-size: clamp(1.35rem, 6.4vw, 2.1rem); line-height: 1; color: #141210;
       background: linear-gradient(160deg, #fdfcfa 0%, #eeebe6 70%, #e4e0d9 100%);
-      box-shadow: 0 .14em .34em rgba(47,33,26,.15), 0 .03em .06em rgba(47,33,26,.12), inset 0 1px 0 #fff;
+      box-shadow: 0 .18em .4em rgba(0,0,0,.14), inset 0 1px 0 #fff;
     }
     .done:not([hidden]) .okmark { animation: stoneland .55s var(--land) both; }
     .done:not([hidden]) .okmark .cs { animation: stoneland .42s var(--land) both; animation-delay: calc(.32s + var(--i) * 55ms); }
@@ -238,65 +337,69 @@
       .done:not([hidden]) > :not(.okmark):not(.paylater) { animation-name: okfade; }
     }
     @keyframes okfade { from { opacity: 0; } to { opacity: 1; } }
-    .done .explain { display: grid; gap: 8px; max-width: 34ch; color: var(--ink-2); line-height: 1.5; }
-    .done .explain b { color: var(--ink); }
-    .done h2 { font-family: var(--display); font-size: 2rem; font-weight: 700; letter-spacing: 0; line-height: 1.1; text-wrap: balance; }
-    .done p { color: var(--ink-2); max-width: 30ch; }
+    .done .explain { display: grid; gap: 8px; max-width: 36ch; color: var(--ink-2); line-height: 1.5; }
+    .done .explain b { color: var(--ink); font-weight: 500; }
+    .done h2 { font: 480 2.25rem/1.1 var(--sans); letter-spacing: .005em; text-wrap: balance; }
+    .done p { color: var(--ink-2); max-width: 32ch; }
     .done .row { justify-content: center; }
     .done .stone { width: 180px; margin: 8px 0; }
     .done .stone img { width: 100%; height: 100%; display: block; }
 
-    /* Wall */
-    .wallhead { padding: 20px 0 8px; display: grid; gap: 10px; }
+    /* Wall, my stones, track: an editorial header over a flat grid. */
+    .wallhead { padding: 40px 0 8px; display: grid; gap: 16px; justify-items: start; }
+    .wallhead h1 { font-size: clamp(2.5rem, 11vw, 4.5rem); }
     .wallhead p { color: var(--ink-2); max-width: 46ch; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 18px; padding-top: 20px; }
-    .card { display: grid; gap: 4px; align-content: start; }
-    .card .stone { width: 100%; margin-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 12px; padding-top: 28px; }
+    .card { display: grid; gap: 4px; align-content: start; background: var(--surface); border-radius: 16px; padding: 12px 12px 16px; }
+    .card .stone { width: 100%; margin-bottom: 10px; }
     .card .stone img { width: 100%; height: 100%; display: block; }
-    .card .c { font-size: 1.25rem; font-weight: 900; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+    .card .c { font: 400 1.375rem/1.1 var(--display); letter-spacing: .1em; font-variant-numeric: tabular-nums; }
     .card .m { font-size: .8125rem; color: var(--ink-2); overflow-wrap: anywhere; }
-    .card a { font-size: .875rem; font-weight: 700; color: var(--accent-deep); text-underline-offset: 4px; overflow-wrap: anywhere; }
+    .card a { font-size: .875rem; font-weight: 500; color: var(--ink); text-decoration-color: var(--line-2); text-underline-offset: 4px; overflow-wrap: anywhere; }
     .card a.dl { margin-top: 4px; }
     .state { padding: 48px 0; color: var(--ink-2); }
 
     /* Track an order */
-    .trackform { padding-top: 16px; max-width: 420px; }
+    .trackform { margin-top: 24px; max-width: 460px; background: var(--surface); border-radius: 16px; padding: 20px; }
     .trackform .field { grid-template-columns: minmax(0, 1fr); }
     .trackform .row { flex-wrap: nowrap; }
-    .trackform .row input { flex: 1; min-width: 0; width: auto; text-transform: uppercase; font-size: 1.375rem; font-weight: 800; letter-spacing: .2em; }
-    .trackform .row input::placeholder { font-weight: 400; }
-    .result { padding: 32px 0; display: grid; gap: 10px; justify-items: start; max-width: 420px; }
+    .trackform .row input { flex: 1; min-width: 0; width: auto; text-transform: uppercase; font: 400 1.5rem/1 var(--display) !important; letter-spacing: .24em; }
+    .trackform .row input::placeholder { color: var(--mute); }
+    .result { padding: 32px 0; display: grid; gap: 12px; justify-items: start; max-width: 460px; }
     .result .stone { width: 180px; margin-bottom: 8px; }
     .result .stone img { width: 100%; height: 100%; display: block; }
-    .result h2 { font-family: var(--display); font-size: 2rem; font-weight: 700; letter-spacing: 0; line-height: 1.1; text-wrap: balance; }
+    .result h2 { font: 480 2rem/1.1 var(--sans); letter-spacing: .005em; text-wrap: balance; }
     .result p { color: var(--ink-2); }
-    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: .875rem; font-weight: 700; background: var(--ink); color: #fff; }
-    .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-    .badge[data-status="new"] { background: transparent; color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink) inset; }
-    .badge[data-status="ready"] { background: #1F7A4D; color: #fff; }
-    .badge[data-status="done"] { background: var(--line); color: var(--ink); }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: .8125rem; font-weight: 500; background: var(--raise); color: var(--ink); }
+    .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .badge[data-status="new"] { background: transparent; color: var(--ink-2); box-shadow: 0 0 0 1px var(--line-2) inset; }
+    .badge[data-status="ready"] { background: rgba(46, 125, 80, .12); color: #2e7d50; }
+    .badge[data-status="done"] { background: var(--raise); color: var(--mute); }
 
     /* My stones */
     .card .badge { justify-self: start; margin: 2px 0; }
-    .card .linkbtn { justify-self: start; font-size: .875rem; padding: 6px 0; }
+    .card .linkbtn { justify-self: start; font-size: .875rem; padding: 8px 0; }
 
     @media (min-width: 900px) {
       :root { --gutter: 40px; }
       html { scroll-padding-top: 40px; }
-      .maker { display: grid; grid-template-columns: 420px 1fr; gap: 0 72px; align-items: start; }
-      .maker .hero { grid-column: 1 / -1; padding-bottom: 24px; }
-      .stage { top: 32px; margin: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-      .stone, .mock { width: 420px; }
-      .form { max-width: 480px; }
-      .form .step:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
-      .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+      .hero { min-height: min(78vh, 760px); padding-bottom: 72px; }
+      .maker { display: grid; grid-template-columns: 440px 1fr; gap: 0 72px; align-items: start; }
+      .maker .hero { grid-column: 1 / -1; margin-bottom: 72px; }
+      .stage { top: 32px; margin: 0; padding: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+      .stone, .mock { width: 440px; }
+      .form { max-width: 560px; }
+      .form .step:first-child { margin-top: 0; }
+      .step, .finish { padding: 32px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: .01ms !important; }
+      .rv { transform: none; }
       dialog, dialog[open] { transform: none; }
     }
     @media (prefers-reduced-transparency: reduce) {
-      .stage { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+      .top nav { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
     }
   </style>
 </head>
@@ -312,10 +415,16 @@
 
   <!-- ───────── Maker ───────── -->
   <main class="wrap maker" id="maker">
-    <div class="hero">
-      <h1>Make it <em>yours</em></h1>
-      <p class="read">Build it on your phone. Show your code at the counter. We print it on real marble while you wait.</p>
-    </div>
+    <header class="hero">
+      <div class="hero-media" aria-hidden="true"></div>
+      <div class="hero-in">
+        <p class="kicker">Real marble · While you wait</p>
+        <p class="wordmark" aria-label="Stone of Words"><span>Stone</span><span><i>of</i> Words</span></p>
+        <h1>Make it <em>yours</em></h1>
+        <p class="read">Build it on your phone. Show your code at the counter. We print it on real marble while you wait.</p>
+        <button type="button" class="btn light" id="herogo">Start designing<span class="scrollcue" aria-hidden="true">↓</span></button>
+      </div>
+    </header>
 
     <div class="stage">
       <canvas class="mock" id="mock" width="1460" height="1460" role="img" aria-label="Your design on the stone"></canvas>
@@ -328,30 +437,40 @@
 
     <form class="form" id="form" novalidate>
       <section class="step">
-        <h2><span class="n">1</span> Pick a style</h2>
+        <h2><span class="n" data-n="stone">1</span> Choose your stone</h2>
+        <div class="body">
+          <div class="opts">
+            <label class="opt swatch"><input type="radio" name="stone" value="white" checked><i style="background:var(--stone-white)"></i><b>White marble</b></label>
+            <label class="opt swatch"><input type="radio" name="stone" value="cream"><i style="background:var(--stone-cream)"></i><b>Cream marble</b></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">2</span> Pick a style</h2>
         <div class="body">
           <div class="opts">
             <label class="opt">
               <input type="radio" name="style" value="post" checked>
-              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="9" stroke="#111111" stroke-width="2"/><circle cx="11" cy="10.5" r="3.5" fill="#D8D4CD"/><rect x="18" y="8" width="18" height="2.4" rx="1.2" fill="#111111"/><rect x="18" y="12" width="11" height="2" rx="1" fill="#D8D4CD"/><rect x="5" y="18" width="46" height="26" rx="2" fill="#D8D4CD"/><circle cx="9" cy="49.5" r="2.4" fill="#111111"/><rect x="14" y="48.4" width="9" height="2.2" rx="1.1" fill="#D8D4CD"/><rect x="45" y="47.4" width="4.4" height="4.6" rx="1" fill="#111111"/></svg>
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="9" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="10.5" r="3.5" fill="#cfcfcf"/><rect x="18" y="8" width="18" height="2.4" rx="1.2" fill="currentColor"/><rect x="18" y="12" width="11" height="2" rx="1" fill="#cfcfcf"/><rect x="5" y="18" width="46" height="26" rx="2" fill="#cfcfcf"/><circle cx="9" cy="49.5" r="2.4" fill="currentColor"/><rect x="14" y="48.4" width="9" height="2.2" rx="1.1" fill="#cfcfcf"/><rect x="45" y="47.4" width="4.4" height="4.6" rx="1" fill="currentColor"/></svg>
               <b>Insta post</b>
               <span>Photo, username, likes</span>
             </label>
             <label class="opt">
               <input type="radio" name="style" value="full">
-              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="9" fill="#D8D4CD" stroke="#111111" stroke-width="2"/><circle cx="39" cy="17" r="5" fill="#FFFFFF"/><path d="M2 42l15-15 12 12 8-8 17 17v0a8 8 0 0 1-8 6H10a8 8 0 0 1-8-8z" fill="#111111"/></svg>
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="9" fill="#cfcfcf" stroke="currentColor" stroke-width="2"/><circle cx="39" cy="17" r="5" fill="#f7f7f7"/><path d="M2 42l15-15 12 12 8-8 17 17v0a8 8 0 0 1-8 6H10a8 8 0 0 1-8-8z" fill="currentColor"/></svg>
               <b>Full photo</b>
               <span>Edge to edge</span>
             </label>
             <label class="opt">
               <input type="radio" name="style" value="word">
-              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="1" y="9" width="40" height="40" rx="7" fill="#FFFFFF" stroke="#111111" stroke-width="2"/><rect x="5" y="40" width="9" height="2.4" rx="1.2" fill="#111111"/><rect x="15" y="1" width="40" height="40" rx="7" fill="#D8D4CD" stroke="#111111" stroke-width="2"/><circle cx="43" cy="12" r="3.5" fill="#FFFFFF"/><path d="M16 32l10-10 8 8 5-5 15 15v-1a6 6 0 0 1-6 2H22a6 6 0 0 1-6-6z" fill="#111111"/></svg>
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="1" y="9" width="40" height="40" rx="7" fill="#f7f7f7" stroke="currentColor" stroke-width="2"/><rect x="5" y="40" width="9" height="2.4" rx="1.2" fill="currentColor"/><rect x="15" y="1" width="40" height="40" rx="7" fill="#cfcfcf" stroke="currentColor" stroke-width="2"/><circle cx="43" cy="12" r="3.5" fill="#f7f7f7"/><path d="M16 32l10-10 8 8 5-5 15 15v-1a6 6 0 0 1-6 2H22a6 6 0 0 1-6-6z" fill="currentColor"/></svg>
               <b>Word on back</b>
               <span>Photo front, word back</span>
             </label>
             <label class="opt">
               <input type="radio" name="style" value="text">
-              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="9" fill="#FFFFFF" stroke="#111111" stroke-width="2"/><text x="28" y="26" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#111111">GOD’S</text><text x="28" y="39" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="#111111">WAY</text></svg>
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="9" fill="#f7f7f7" stroke="currentColor" stroke-width="2"/><text x="28" y="26" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="currentColor">GOD’S</text><text x="28" y="39" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="currentColor">WAY</text></svg>
               <b>Words only</b>
               <span>Your words, no photo</span>
             </label>
@@ -360,7 +479,7 @@
       </section>
 
       <section class="step" id="photostep">
-        <h2><span class="n">2</span> Add your photo</h2>
+        <h2><span class="n">3</span> Add your photo</h2>
         <div class="body">
           <div class="field" id="f-photo">
             <div class="row">
@@ -382,7 +501,7 @@
       </section>
 
       <section class="step" id="poststep">
-        <h2><span class="n">3</span> Make it your post</h2>
+        <h2><span class="n">4</span> Make it your post</h2>
         <div class="body">
           <div class="field" id="f-username">
             <label for="username">Username</label>
@@ -426,23 +545,13 @@
       </section>
 
       <section class="step" id="wordstep" hidden>
-        <h2><span class="n">3</span> Your words</h2>
+        <h2><span class="n">4</span> Your words</h2>
         <div class="body">
           <div class="field" id="f-word">
             <label for="word" id="wordlabel">The words on the back</label>
             <input type="text" id="word" maxlength="24" placeholder="God's way" autocomplete="off" enterkeyhint="done">
             <span class="hint" id="wordhint">Up to 24 characters. Printed in capital letters.</span>
             <p class="msg" id="e-word" role="alert"></p>
-          </div>
-        </div>
-      </section>
-
-      <section class="step">
-        <h2><span class="n" data-n="stone">4</span> Choose your stone</h2>
-        <div class="body">
-          <div class="opts">
-            <label class="opt swatch"><input type="radio" name="stone" value="white" checked><i style="background:var(--stone-white)"></i><b>White marble</b></label>
-            <label class="opt swatch"><input type="radio" name="stone" value="cream"><i style="background:var(--stone-cream)"></i><b>Cream marble</b></label>
           </div>
         </div>
       </section>
@@ -679,7 +788,7 @@
       if (state.style === 'text') words(ctx);
       else if (state.photo) cover(state.photo, r, state.zoom, state.px, state.py);
       else {
-        ctx.fillStyle = '#eef0f3'; ctx.fillRect(r.x, r.y, r.w, r.h);
+        // No fill: the empty photo area shows the bare stone until a photo is added.
         icon('image', r.x + r.w / 2 - 50, r.y + r.h / 2 - 90, 100, '#a3a8b4');
         ctx.fillStyle = '#8b909c'; ctx.font = `${4.2 * U}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('Tap to add your photo', r.x + r.w / 2, r.y + r.h / 2 + 60);
@@ -777,8 +886,8 @@
       // multiply lets the marble grain show through the ink, like a real print
       mctx.globalCompositeOperation = 'multiply';
       if (state.stone === 'cream') {
-        // ponytail: cream is the white stone photo tinted; swap in a real cream photo when there is one
-        mctx.fillStyle = '#EFE3CA'; mctx.beginPath(); mctx.roundRect(224, 207, 579, 603, 56); mctx.fill();
+        // ponytail: cream is the white stone photo tinted to the real cream stone (#E4D7C5); swap in a real cream photo when there is one
+        mctx.fillStyle = '#FFF6E3'; mctx.beginPath(); mctx.roundRect(224, 207, 579, 603, 56); mctx.fill();
       }
       mctx.save(); mctx.beginPath(); mctx.roundRect(FACE.x, FACE.y, FACE.w, FACE.h, FACE.r); mctx.clip();
       mctx.imageSmoothingQuality = 'high';
@@ -848,11 +957,11 @@
           c.globalCompositeOperation = 'source-over'; c.fillStyle = '#fff'; c.fillRect(0, 0, T, T);
           if (stoneImg.complete && stoneImg.naturalWidth) c.drawImage(stoneImg, TOP.x, TOP.y, TOP.w, TOP.w, 0, 0, T, T);
           c.globalCompositeOperation = 'multiply';   // the marble grain shows through the ink, like a real print
-          if (state.stone === 'cream') { c.fillStyle = '#EFE3CA'; c.fillRect(0, 0, T, T); }
+          if (state.stone === 'cream') { c.fillStyle = '#FFF6E3'; c.fillRect(0, 0, T, T); }
           if (t !== marble) c.drawImage(t === print ? cv : cvb, (FACE.x - TOP.x) * k, (FACE.y - TOP.y) * k, FACE.w * k, FACE.h * k);
           t.needsUpdate = true;
         }
-        edge.color.set(state.stone === 'cream' ? '#DDD0B5' : '#ECE9E4');
+        edge.color.set(state.stone === 'cream' ? '#E8DCCB' : '#ECE9E4');
         render();
       };
       new ResizeObserver(() => {
@@ -921,11 +1030,25 @@
     const phone = matchMedia('(max-width: 899px)'), stage = document.querySelector('.stage');
     let last = null, start = null, bigAt = 0;
     const setBig = (on) => {
+      // A tap on the small stone only brings it back to its normal size.
+      if (on && stage.classList.contains('mini')) { mini(false); return; }
       stage.classList.toggle('big', on); bigAt = scrollY;
       hint();
     };
+    // Phones: scrolling down shrinks the pinned stone out of the way; a short scroll up brings it back.
+    let prevY = scrollY, run = 0, calm = 0;
+    const mini = (on) => {
+      if (stage.classList.contains('mini') === on) return;
+      // The stage changing size shifts the page under it; that shift is not the customer scrolling.
+      stage.classList.toggle('mini', on); calm = performance.now() + 450; run = 0;
+    };
     addEventListener('scroll', () => {
+      const d = scrollY - prevY; prevY = scrollY;
       if (stage.classList.contains('big') && Math.abs(scrollY - bigAt) > 40) setBig(false);
+      if (!phone.matches || performance.now() < calm) return;
+      run = Math.sign(d) === Math.sign(run) ? run + d : d;
+      if (stage.getBoundingClientRect().top > 1 || run < -16) mini(false);
+      else if (run > 24 && !stage.classList.contains('big')) mini(true);
     }, { passive: true });
     // On the mock the design only covers the stone's face, so a finger pixel is worth more design pixels.
     const scaleOf = (c) => c === cv ? S / c.clientWidth : S / (c.clientWidth * FACE.w / CROP.w);
@@ -1257,6 +1380,19 @@
       }));
     })();
     applyStyle(); route();
+
+    // Hero button: glide down to the live stone.
+    $('herogo').onclick = () => $('form').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // Scroll reveal: steps, headers and every card fade up as they come into view, including cards added later.
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      const scan = () => document.querySelectorAll('.step, .finish, .wallhead, .trackform, .result, .card').forEach((n) => {
+        if (n.classList.contains('rv')) return;
+        n.classList.add('rv'); n.style.setProperty('--d', (n.classList.contains('card') ? [...n.parentNode.children].indexOf(n) % 4 * 70 : 0) + 'ms');
+        io.observe(n);
+      });
+      scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+    }
   })();
   </script>
 </body>
