@@ -185,8 +185,11 @@ export function DesktopInput({
   accessibilityLabel,
   multiline,
   selectTextOnFocus,
+  autoCapitalize,
 }: {
   value: string;
+  /** "none" for passwords and codes, so the first letter is not capitalized. */
+  autoCapitalize?: TextInputProps['autoCapitalize'];
   /** Select the whole value on focus, so typing replaces it (numbers that are edited, like km). */
   selectTextOnFocus?: boolean;
   /** Several lines, for notes. */
@@ -225,6 +228,7 @@ export function DesktopInput({
       accessibilityLabel={accessibilityLabel}
       multiline={multiline}
       selectTextOnFocus={selectTextOnFocus}
+      autoCapitalize={autoCapitalize}
       style={[
         fieldStyles.input,
         multiline && fieldStyles.inputMultiline,
